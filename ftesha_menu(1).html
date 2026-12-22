@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ftesha | فتشة</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--gold:#d9aa54;--text:#f6f1e8;--muted:#b9b1a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#21180d,#111);border-bottom:1px solid #493719}
+h1{margin:0;color:var(--gold);font-size:34px}header p{color:var(--muted);margin:8px 0}
+main{max-width:1050px;margin:auto;padding:18px}.intro{background:var(--panel);border:1px solid #383027;border-radius:16px;padding:16px;margin-bottom:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}nav a{white-space:nowrap;color:var(--gold);text-decoration:none;border:1px solid #574322;border-radius:30px;padding:9px 14px}
+section{margin:22px 0}h2{color:var(--gold);border-bottom:1px solid #45351c;padding-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{background:var(--panel);border:1px solid #332d24;border-radius:13px;padding:14px}
+.item h3{margin:0 0 8px;font-size:17px}.price{color:var(--gold);font-weight:bold;margin:5px 0 10px}
+button{background:var(--gold);color:#17120a;border:0;border-radius:9px;padding:9px 13px;font-weight:bold;cursor:pointer}
+select,input,textarea{width:100%;background:#101010;color:white;border:1px solid #514536;border-radius:8px;padding:10px;margin:5px 0 10px}
+.cart{position:sticky;bottom:0;background:#191511;border:1px solid #6b512b;border-radius:14px;padding:14px;margin-top:24px;box-shadow:0 0 25px #000}
+.small{font-size:13px;color:var(--muted)}.line{display:flex;justify-content:space-between;gap:10px;margin:7px 0}
+#cartItems{max-height:180px;overflow:auto}.remove{background:#4a2924;color:#fff;padding:4px 8px}
+footer{text-align:center;color:var(--muted);padding:25px}
+</style>
+</head>
+<body>
+<header><h1>فتشة Ftesha</h1><p>مشويات وسندوتشات ووجبات على مزاجك</p></header>
+<main>
+<div class="intro"><b>العنوان:</b> شارع حسن رضوان – تقاطع محمد فريد<br><span class="small">رسوم التوصيل بتتحدد حسب المنطقة.</span></div>
+<nav>
+<a href="#sandwich">السندوتشات</a><a href="#kilo">مشاوي بالكيلو</a><a href="#chicken">ركن الفراخ</a><a href="#hawawshi">الحواوشي</a><a href="#meals">الوجبات</a><a href="#trays">الصواني</a>
+</nav>
+<div id="menu"></div>
+<div class="cart">
+<h2>سلة الطلب <span id="count">(0)</span></h2><div id="cartItems" class="small">السلة فارغة حاليًا.</div>
+<div class="line"><b>الإجمالي</b><b id="total">0 جنيه</b></div>
+<h3>بيانات التوصيل</h3>
+<input id="customer" placeholder="الاسم">
+<input id="phone" placeholder="رقم الموبايل" inputmode="tel">
+<input id="area" placeholder="المنطقة (لتحديد التوصيل)">
+<textarea id="address" placeholder="العنوان بالتفصيل"></textarea>
+<textarea id="notes" placeholder="ملاحظات إضافية (اختياري)"></textarea>
+<label class="small">إرسال الطلب إلى واتساب:</label>
+<select id="whatsapp"><option value="201274476541">01274476541</option><option value="201210369105">01210369105</option></select>
+<button style="width:100%" onclick="sendOrder()">إرسال الطلب على واتساب</button>
+</div>
+</main><footer>Ftesha — نتمنى لكم وجبة شهية ❤️</footer>
+<script>
+const sections=[
+["sandwich","السندوتشات",[
+["كفتة",40,45],["كبدة إسكندراني",40,45],["سجق إسكندراني",40,45],["سجق مشوي",40,45],["كباب بلدي",80,85],["طرب بلدي",70,75],["شيش طاووق",50,55],["مشوي صدور",55,60]]],
+["kilo","مشاوي بالكيلو",[
+["كفتة",140,280,550],["كبدة إسكندراني",135,260,500],["سجق إسكندراني",135,260,500],["سجق مشوي",135,260,500],["كباب بلدي",260,500,950],["طرب بلدي",180,370,700],["كباب + كفتة",200,385,750],["كباب + طرب",220,435,825]]],
+["chicken","ركن الفراخ",[
+["فرخة مشوي فحم كاملة (2 كيلو)",360],["مشوي فحم — ربع",110],["مشوي فحم — نصف",210],["تكة بالفحم — ربع",120],["تكة بالفحم — نصف",220],["شيش بالفحم + خضار — ربع",130],["شيش بالفحم + خضار — نصف",230],["شيش طاووق — ربع",140],["شيش طاووق — نصف",240]]],
+["hawawshi","الحواوشي",[
+["حواوشي فحم",40],["حواوشي جبنة",50],["حواوشي ميكس لحوم",50],["حواوشي فتيشة",55],["حواوشي فتيشة سجق موتزاريلا",60]]],
+["meals","الوجبات",[
+["أرز بسمتي + 2 سيخ كفتة",85],["أرز بسمتي + 3 سيخ كفتة",100],["أرز بسمتي + 4 سيخ كفتة",140],["أرز بسمتي + 2 قطعة شيش",90],["أرز بسمتي + 3 قطعة شيش",105],["أرز بسمتي + 4 قطعة شيش",140],["أرز بسمتي + 2 سيخ شيش + 2 سيخ كفتة",110],["أرز بسمتي + تمن كفتة + تمن شيش",160],["أرز بسمتي + ربع شيش + ربع كفتة",230],["أرز بسمتي + ورك فرخة + 2 سيخ كفتة",130],["أرز بسمتي + صدر فرخة + 2 سيخ كفتة",140]]],
+["trays","عروض الصواني",[
+["صينية مشاوي كبيرة — كباب + طرب + كفتة + سجق + ربع شيش + نصف فرخة",900],["نصف صينية مشاوي — كباب + طرب + كفتة + سجق + تمن شيش + ربع فرخة",500]]]
+];
+let cart=[];
+function render(){
+ const root=document.getElementById('menu');root.innerHTML='';
+ sections.forEach(([id,title,items])=>{
+  const sec=document.createElement('section');sec.id=id;sec.innerHTML=`<h2>${title}</h2><div class="grid"></div>`;
+  const grid=sec.querySelector('.grid');
+  items.forEach((it)=>{
+   const name=it[0],prices=it.slice(1);let opts='';
+   if(id==='sandwich')opts=`<select id="s-${id}-${items.indexOf(it)}"><option value="0">فينو — ${prices[0]} جنيه</option><option value="1">بلدي — ${prices[1]} جنيه</option></select>`;
+   else if(id==='kilo')opts=`<select id="s-${id}-${items.indexOf(it)}"><option value="0">ربع كيلو — ${prices[0]} جنيه</option><option value="1">نصف كيلو — ${prices[1]} جنيه</option><option value="2">كيلو — ${prices[2]} جنيه</option></select>`;
+   else opts=`<div class="price">${prices[0]} جنيه</div>`;
+   const card=document.createElement('div');card.className='item';card.innerHTML=`<h3>${name}</h3>${opts}<button>أضف للسلة</button>`;
+   card.querySelector('button').onclick=()=>{let label=name,price=prices[0];if(id==='sandwich'){let v=+card.querySelector('select').value;label+=v?' — بلدي':' — فينو';price=prices[v]}else if(id==='kilo'){let v=+card.querySelector('select').value;label+=[' — ربع كيلو',' — نصف كيلو',' — كيلو'][v];price=prices[v]}cart.push({name:label,price});update()};
+   grid.appendChild(card);
+  });root.appendChild(sec);
+ });
+}
+function update(){document.getElementById('count').textContent=`(${cart.length})`;document.getElementById('total').textContent=cart.reduce((s,x)=>s+x.price,0)+' جنيه';let el=document.getElementById('cartItems');el.innerHTML=cart.length?cart.map((x,i)=>`<div class="line"><span>${x.name} — ${x.price} جنيه</span><button class="remove" onclick="cart.splice(${i},1);update()">حذف</button></div>`).join(''):'السلة فارغة حاليًا.'}
+function sendOrder(){
+ if(!cart.length){alert('أضف صنفًا واحدًا على الأقل');return}
+ let customer=document.getElementById('customer').value.trim(),phone=document.getElementById('phone').value.trim(),area=document.getElementById('area').value.trim(),address=document.getElementById('address').value.trim();
+ if(!customer||!phone||!area||!address){alert('من فضلك أكمل الاسم والموبايل والمنطقة والعنوان');return}
+ let msg=`طلب جديد من موقع فتشة%0Aالاسم: ${customer}%0Aالموبايل: ${phone}%0Aالمنطقة: ${area}%0Aالعنوان: ${address}%0Aالأصناف:%0A`+cart.map(x=>`- ${x.name}: ${x.price} جنيه`).join('%0A')+`%0Aالإجمالي: ${cart.reduce((s,x)=>s+x.price,0)} جنيه%0Aملاحظات: ${document.getElementById('notes').value}`;
+ window.open('https://wa.me/'+document.getElementById('whatsapp').value+'?text='+encodeURIComponent(decodeURIComponent(msg)),'_blank');
+}
+render();update();
+</script>
+</body></html>
